@@ -35,3 +35,5 @@ tomato:
   offer-timeout-seconds: 30
   rider-offline-seconds: 60
   dispatch-radius-km: 5.0
+  gemini-api-key: ${GEMINI_API_KEY:}
+  rate-limit-per-minute: ${RATE_LIMIT_PER_MINUTE:600}
