@@ -66,17 +66,17 @@ public class DispatchService {
         Set<UUID> alreadyOffered = new HashSet<>();
         for (OfferEntity o : existingOffers) {
             if (o.getStatus() == OfferStatus.PENDING && o.getExpiresAt().isAfter(now)) {
-                return; // Active offer already waiting for rider response
+                return;
             }
             alreadyOffered.add(o.getRiderId());
         }
 
         List<UUID> candidates = locationService.findNearestOnlineRiders(
-                order.getPickupLat(), order.getPickupLng(), radiusKm, 50
+                order.getPickupLat(), order.getPickupLng(), radiusKm, 150
         );
         if (candidates.isEmpty()) {
             candidates = locationService.findNearestOnlineRiders(
-                    order.getPickupLat(), order.getPickupLng(), 25.0, 50
+                    order.getPickupLat(), order.getPickupLng(), 25.0, 150
             );
         }
 
@@ -99,8 +99,8 @@ public class DispatchService {
             }
         }
 
-        // No eligible rider right now -> retry in 2 seconds
-        double retryAt = (Instant.now().toEpochMilli() / 1000.0) + 2.0;
+        // No eligible rider right now -> retry in 1 second
+        double retryAt = (Instant.now().toEpochMilli() / 1000.0) + 1.0;
         redis.opsForZSet().add(DISPATCH_RETRY, orderId.toString(), retryAt);
     }
 
@@ -111,7 +111,6 @@ public class DispatchService {
             throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Rider can only accept own offers");
         }
 
-        // Peek orderId first so we always lock in canonical order: Order -> Rider -> Offer (deadlock-free)
         OfferEntity peek = offerRepository.findById(offerId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "OFFER_NOT_FOUND", "Offer not found"));
         if (!peek.getRiderId().equals(riderId)) {
@@ -139,7 +138,6 @@ public class DispatchService {
                     "Rider has reached maximum order capacity");
         }
 
-        // Atomic assignment
         order.setAssignedRiderId(riderId);
         order.setUpdatedAt(now);
         orderRepository.save(order);
@@ -151,7 +149,6 @@ public class DispatchService {
         offer.setRespondedAt(now);
         offerRepository.save(offer);
 
-        // Cancel any other pending offers for this order
         for (OfferEntity other : offerRepository.findByOrderId(order.getId())) {
             if (!other.getId().equals(offerId) && other.getStatus() == OfferStatus.PENDING) {
                 other.setStatus(OfferStatus.CANCELLED);
