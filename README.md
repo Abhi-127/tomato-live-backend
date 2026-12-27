@@ -5,10 +5,10 @@ A high-concurrency food delivery backend for real-time order lifecycle managemen
 Built with **Java 21**, **Spring Boot 4.2.1**, **PostgreSQL 16**, **Redis 7**, and **Flyway**.
 
 ## Live Deployment
-- **Live Base URL:** `<DEPLOY_KE_BAAD_YAHAN_DALNA>`
-- **Interactive API Docs (Swagger / OpenAPI):** `<DEPLOY_KE_BAAD_YAHAN_DALNA>/docs`
-- **Architecture & Trade-offs:** See `ARCHITECTURE.md`
-- **Detailed AI Usage Log:** See `AI.md`
+- **Live Base URL:** `https://tomato-live-backend-ckmr.onrender.com`
+- **Interactive API Docs (Swagger / OpenAPI):** `https://tomato-live-backend-ckmr.onrender.com/docs`
+- **Architecture & Trade-offs:** [ARCHITECTURE.md](https://github.com/Abhi-127/tomato-live-backend/blob/main/ARCHITECTURE.md)
+- **Detailed AI Usage Log:** [AI.md](https://github.com/Abhi-127/tomato-live-backend/blob/main/AI.md)
 
 ## Feature Status
 - [x] **M1 — API, JWT RBAC (`CUSTOMER`, `RESTAURANT`, `RIDER`, `ADMIN`), Consistent Error Envelope & `/docs` OpenAPI**
